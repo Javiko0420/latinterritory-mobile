@@ -34,6 +34,7 @@ class ApiEndpoints {
   static const String jobs = '/api/jobs';
   static const String myJobs = '/api/jobs/mine';
   static String jobDetail(String id) => '/api/jobs/$id';
+  static String jobReport(String id) => '/api/jobs/$id/report';
 
   // ── Events ──────────────────────────────────────────────
   static const String events = '/api/events';
@@ -43,6 +44,7 @@ class ApiEndpoints {
 
   // ── Forums ──────────────────────────────────────────────
   static const String forums = '/api/forums';
+  static const String archivedForums = '/api/forums/archived';
   static String forumDetail(String id) => '/api/forums/$id';
   static String forumPosts(String id) => '/api/forums/$id/posts';
   static String postComments(String id) => '/api/posts/$id/comments';

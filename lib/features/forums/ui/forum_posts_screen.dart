@@ -9,6 +9,7 @@ import 'package:latinterritory/features/auth/providers/auth_provider.dart';
 import 'package:latinterritory/features/forums/data/models/forum_models.dart';
 import 'package:latinterritory/features/forums/providers/forum_providers.dart';
 import 'package:latinterritory/features/forums/ui/widgets/post_card.dart';
+import 'package:latinterritory/features/forums/ui/widgets/read_only_banner.dart';
 import 'package:latinterritory/features/forums/utils/nickname_guard.dart';
 import 'package:latinterritory/shared/extensions/context_extensions.dart';
 import 'package:latinterritory/shared/widgets/lt_composer.dart';
@@ -56,6 +57,7 @@ class _ForumPostsScreenState extends ConsumerState<ForumPostsScreen> {
     final c = context.lt;
     final async = ref.watch(forumPostsProvider(widget.forum.id));
     final isLoggedIn = ref.watch(authStateProvider).value?.isAuthenticated ?? false;
+    final readOnly = !widget.forum.isActive;
 
     return Scaffold(
       backgroundColor: c.bg,
@@ -97,7 +99,7 @@ class _ForumPostsScreenState extends ConsumerState<ForumPostsScreen> {
                 error: (_, __) => _ErrorBox(onRetry: () => ref.invalidate(forumPostsProvider(widget.forum.id))),
                 data: (paginated) {
                   final posts = paginated.posts;
-                  if (posts.isEmpty) return const _EmptyBox();
+                  if (posts.isEmpty) return _EmptyBox(readOnly: readOnly);
                   return RefreshIndicator(
                     color: c.gold,
                     onRefresh: () async {
@@ -113,9 +115,11 @@ class _ForumPostsScreenState extends ConsumerState<ForumPostsScreen> {
                         return PostCard(
                           post: post,
                           forumId: widget.forum.id,
+                          readOnly: readOnly,
                           onTap: () => context.pushNamed(
                             RouteNames.forumPost,
                             pathParameters: {'forumId': widget.forum.id, 'postId': post.id},
+                            queryParameters: {if (readOnly) 'readOnly': 'true'},
                             extra: post,
                           ),
                         );
@@ -126,7 +130,9 @@ class _ForumPostsScreenState extends ConsumerState<ForumPostsScreen> {
               ),
             ),
             // ── Composer ────────────────────────────────
-            if (isLoggedIn)
+            if (readOnly)
+              const ReadOnlyBanner()
+            else if (isLoggedIn)
               LtComposer(
                 controller: _controller,
                 hint: 'Escribe algo…',
@@ -142,7 +148,9 @@ class _ForumPostsScreenState extends ConsumerState<ForumPostsScreen> {
 }
 
 class _EmptyBox extends StatelessWidget {
-  const _EmptyBox();
+  const _EmptyBox({required this.readOnly});
+
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -154,8 +162,10 @@ class _EmptyBox extends StatelessWidget {
           Icon(Icons.chat_bubble_outline, size: 44, color: c.ink3),
           const SizedBox(height: 12),
           Text('Aún no hay mensajes', style: LTType.card(c.ink, size: 16)),
-          const SizedBox(height: 4),
-          Text('¡Sé el primero en escribir!', style: LTType.caption(c.ink2, size: 13)),
+          if (!readOnly) ...[
+            const SizedBox(height: 4),
+            Text('¡Sé el primero en escribir!', style: LTType.caption(c.ink2, size: 13)),
+          ],
         ],
       ),
     );

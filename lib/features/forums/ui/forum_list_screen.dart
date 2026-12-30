@@ -55,6 +55,14 @@ class ForumListScreen extends ConsumerWidget {
                     );
                   },
                 ),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () => context.pushNamed(RouteNames.archivedForums),
+                    style: TextButton.styleFrom(foregroundColor: c.ink2),
+                    icon: const Icon(Icons.inventory_2_outlined, size: 17),
+                    label: Text(tr(ref, 'forums.archive.link'), style: LTType.caption(c.ink2, size: 13.5, weight: FontWeight.w700)),
+                  ),
+                ),
               ],
             ),
           ),

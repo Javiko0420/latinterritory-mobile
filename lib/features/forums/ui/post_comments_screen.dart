@@ -10,6 +10,7 @@ import 'package:latinterritory/features/auth/providers/auth_provider.dart';
 import 'package:latinterritory/features/forums/data/models/forum_models.dart';
 import 'package:latinterritory/features/forums/providers/forum_providers.dart';
 import 'package:latinterritory/features/forums/ui/widgets/post_card.dart';
+import 'package:latinterritory/features/forums/ui/widgets/read_only_banner.dart';
 import 'package:latinterritory/features/forums/utils/nickname_guard.dart';
 import 'package:latinterritory/shared/extensions/context_extensions.dart';
 import 'package:latinterritory/shared/widgets/lt_avatar.dart';
@@ -17,10 +18,11 @@ import 'package:latinterritory/shared/widgets/lt_composer.dart';
 import 'package:latinterritory/shared/widgets/lt_pressable.dart';
 
 class PostCommentsScreen extends ConsumerStatefulWidget {
-  const PostCommentsScreen({super.key, required this.post, required this.forumId});
+  const PostCommentsScreen({super.key, required this.post, required this.forumId, this.readOnly = false});
 
   final ForumPost post;
   final String forumId;
+  final bool readOnly;
 
   @override
   ConsumerState<PostCommentsScreen> createState() => _PostCommentsScreenState();
@@ -92,7 +94,7 @@ class _PostCommentsScreenState extends ConsumerState<PostCommentsScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(LTSpace.screenH, 4, LTSpace.screenH, 16),
                 children: [
-                  PostCard(post: widget.post, forumId: widget.forumId, onTap: () {}),
+                  PostCard(post: widget.post, forumId: widget.forumId, readOnly: widget.readOnly, onTap: () {}),
                   const SizedBox(height: 20),
                   Text('COMENTARIOS', style: LTType.eyebrow(c.green)),
                   const SizedBox(height: 12),
@@ -120,7 +122,7 @@ class _PostCommentsScreenState extends ConsumerState<PostCommentsScreen> {
                       return Column(
                         children: [
                           for (final cm in comments) ...[
-                            _CommentTile(comment: cm, postId: widget.post.id),
+                            _CommentTile(comment: cm, postId: widget.post.id, readOnly: widget.readOnly),
                             const SizedBox(height: 10),
                           ],
                         ],
@@ -130,7 +132,9 @@ class _PostCommentsScreenState extends ConsumerState<PostCommentsScreen> {
                 ],
               ),
             ),
-            if (isLoggedIn)
+            if (widget.readOnly)
+              const ReadOnlyBanner()
+            else if (isLoggedIn)
               LtComposer(
                 controller: _controller,
                 hint: 'Escribe un comentario…',
@@ -146,15 +150,16 @@ class _PostCommentsScreenState extends ConsumerState<PostCommentsScreen> {
 }
 
 class _CommentTile extends ConsumerWidget {
-  const _CommentTile({required this.comment, required this.postId});
+  const _CommentTile({required this.comment, required this.postId, required this.readOnly});
 
   final ForumComment comment;
   final String postId;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.lt;
-    final isLoggedIn = ref.watch(authStateProvider).value?.isAuthenticated ?? false;
+    final canLike = !readOnly && (ref.watch(authStateProvider).value?.isAuthenticated ?? false);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -182,11 +187,11 @@ class _CommentTile extends ConsumerWidget {
           Text(comment.content, style: LTType.body(c.ink, size: 14)),
           const SizedBox(height: 8),
           LtPressable(
-            onTap: isLoggedIn ? () => ref.read(toggleCommentLikeProvider).call(comment.id, postId) : null,
+            onTap: canLike ? () => ref.read(toggleCommentLikeProvider).call(comment.id, postId) : null,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.favorite_border, size: 15, color: isLoggedIn ? c.coral : c.ink3),
+                Icon(Icons.favorite_border, size: 15, color: canLike ? c.coral : c.ink3),
                 const SizedBox(width: 5),
                 Text('${comment.likesCount}', style: GoogleFonts.hankenGrotesk(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.ink2)),
               ],
