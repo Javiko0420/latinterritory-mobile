@@ -16,7 +16,6 @@ LatinTerritory es la plataforma para la comunidad latina en Australia. Encuentra
 ✅ Radio en Vivo — Escucha emisoras latinas desde cualquier lugar
 ✅ Clima — Consulta el clima en ciudades de Colombia y Australia
 ✅ Tasas de Cambio — Convierte entre AUD, COP, USD y más monedas
-✅ Deportes — Sigue la Liga Colombiana, Premier League, La Liga y más
 
 Publica tu negocio, evento o empleo y llega a toda la comunidad latina en Australia.
 
@@ -32,7 +31,6 @@ LatinTerritory is the platform for the Latin community in Australia. Find busine
 ✅ Live Radio — Listen to Latin radio stations from anywhere
 ✅ Weather — Check weather in Colombian and Australian cities
 ✅ Exchange Rates — Convert between AUD, COP, USD and more
-✅ Sports — Follow Colombian League, Premier League, La Liga and more
 
 Publish your business, event or job listing and reach the entire Latin community in Australia.
 

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:latinterritory/core/config/app_config.dart';
@@ -9,7 +8,8 @@ import 'package:latinterritory/core/storage/secure_storage.dart';
 ///
 /// 1. Attaches `Authorization: Bearer <token>` to every request.
 /// 2. On 401, attempts token refresh with rotation.
-/// 3. On refresh failure, triggers logout via [onForceLogout].
+/// 3. If the backend rejects the refresh token, triggers logout via
+///    [onForceLogout]. A network or server failure keeps the session.
 ///
 /// Uses a separate [Dio] instance for refresh calls to avoid
 /// interceptor loops. Retries go through the main [Dio] so the
@@ -36,7 +36,7 @@ class AuthInterceptor extends Interceptor {
   static const _retryFlag = '_authRetry';
 
   /// Mutex to prevent multiple simultaneous refresh attempts.
-  Completer<bool>? _refreshCompleter;
+  Future<_RefreshResult>? _refreshInFlight;
 
   @override
   void onRequest(
@@ -73,10 +73,18 @@ class AuthInterceptor extends Interceptor {
       return handler.next(err);
     }
 
-    final refreshed = await _attemptRefresh();
-    if (!refreshed) {
-      _onForceLogout();
-      return handler.next(err);
+    final result = await _attemptRefresh();
+    switch (result.outcome) {
+      case _RefreshOutcome.refreshed:
+        break;
+      case _RefreshOutcome.rejected:
+        _onForceLogout();
+        return handler.next(err);
+      case _RefreshOutcome.unavailable:
+        // Report why the refresh failed, not "session expired".
+        return handler.next(
+          result.error?.copyWith(requestOptions: err.requestOptions) ?? err,
+        );
     }
 
     // Retry through the MAIN Dio so the full interceptor chain
@@ -101,44 +109,41 @@ class AuthInterceptor extends Interceptor {
 
   /// Attempts to refresh the access token.
   ///
-  /// Uses a [Completer] as mutex so concurrent 401s only
-  /// trigger one refresh call.
-  Future<bool> _attemptRefresh() async {
-    if (_refreshCompleter != null) {
-      return _refreshCompleter!.future;
-    }
+  /// Concurrent callers share one refresh call: the backend rotates refresh
+  /// tokens and treats a reused one as stolen.
+  Future<_RefreshResult> _attemptRefresh() {
+    return _refreshInFlight ??=
+        _refresh().whenComplete(() => _refreshInFlight = null);
+  }
 
-    _refreshCompleter = Completer<bool>();
-
+  Future<_RefreshResult> _refresh() async {
     try {
       final refreshToken = await _storage.getRefreshToken();
       if (refreshToken == null) {
-        _refreshCompleter!.complete(false);
-        return false;
+        return (outcome: _RefreshOutcome.rejected, error: null);
       }
 
       final response = await _refreshDio.post(
         ApiEndpoints.mobileRefresh,
         data: {'refreshToken': refreshToken},
       );
-
-      if (response.statusCode == 200) {
-        final data = response.data as Map<String, dynamic>;
-        await _storage.saveTokens(
-          accessToken: data['accessToken'] as String,
-          refreshToken: data['refreshToken'] as String,
-        );
-        _refreshCompleter!.complete(true);
-        return true;
-      }
-
-      _refreshCompleter!.complete(false);
-      return false;
+      final data = response.data as Map<String, dynamic>;
+      await _storage.saveTokens(
+        accessToken: data['accessToken'] as String,
+        refreshToken: data['refreshToken'] as String,
+      );
+      return (outcome: _RefreshOutcome.refreshed, error: null);
+    } on DioException catch (e) {
+      // Only these mean the session is over (invalid token, banned account).
+      final status = e.response?.statusCode;
+      final rejected = status == 401 || status == 403;
+      return (
+        outcome:
+            rejected ? _RefreshOutcome.rejected : _RefreshOutcome.unavailable,
+        error: e,
+      );
     } catch (_) {
-      _refreshCompleter!.complete(false);
-      return false;
-    } finally {
-      _refreshCompleter = null;
+      return (outcome: _RefreshOutcome.unavailable, error: null);
     }
   }
 
@@ -147,6 +152,7 @@ class AuthInterceptor extends Interceptor {
     return path == ApiEndpoints.mobileLogin ||
         path == ApiEndpoints.mobileRefresh ||
         path == ApiEndpoints.mobileGoogle ||
+        path == ApiEndpoints.mobileApple ||
         path == ApiEndpoints.register ||
         path == ApiEndpoints.forgotPassword ||
         path == ApiEndpoints.resetPassword ||
@@ -155,16 +161,15 @@ class AuthInterceptor extends Interceptor {
         path == ApiEndpoints.foundersCount;
   }
 
-  /// Auth endpoints — don't retry on 401.
-  ///
-  /// Includes [ApiEndpoints.changePassword] because that endpoint uses
-  /// NextAuth getServerSession (not Bearer JWT) and always returns 401
-  /// for mobile clients. Retrying would be pointless and could trigger
-  /// unnecessary token refreshes.
+  /// Sign-in endpoints — a 401 means bad credentials, not an expired token.
   bool _isAuthEndpoint(String path) {
     return path == ApiEndpoints.mobileLogin ||
         path == ApiEndpoints.mobileRefresh ||
         path == ApiEndpoints.mobileGoogle ||
-        path == ApiEndpoints.changePassword;
+        path == ApiEndpoints.mobileApple;
   }
 }
+
+enum _RefreshOutcome { refreshed, rejected, unavailable }
+
+typedef _RefreshResult = ({_RefreshOutcome outcome, DioException? error});

@@ -51,6 +51,9 @@ class ApiEndpoints {
   static String commentLike(String id) => '/api/comments/$id/like';
   static String commentReport(String id) => '/api/comments/$id/report';
 
+  // ── Uploads ─────────────────────────────────────────────
+  static const String signUpload = '/api/uploads/sign';
+
   // ── Categories ──────────────────────────────────────────
   static const String categories = '/api/categories';
 
@@ -66,7 +69,6 @@ class ApiEndpoints {
   static const String sportsLeague = '/api/sports/league';
   static const String sportsFixtures = '/api/sports/fixtures';
   static const String sportsSummary = '/api/sports/summary';
-  static const String sportsWorldcupWidget = '/api/sports/worldcup/widget';
 
   // ── Radio ────────────────────────────────────────────────
   static const String radioPopular = '/api/radio/popular';

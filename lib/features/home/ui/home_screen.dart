@@ -13,7 +13,6 @@ import 'package:latinterritory/features/events/providers/event_providers.dart';
 import 'package:latinterritory/features/exchange/ui/lt_exchange_rate_widget.dart';
 import 'package:latinterritory/features/forums/ui/lt_forum_widget.dart';
 import 'package:latinterritory/features/jobs/providers/job_providers.dart';
-import 'package:latinterritory/features/sports/ui/lt_sports_widget.dart';
 import 'package:latinterritory/features/weather/ui/lt_weather_widget.dart';
 import 'package:latinterritory/shared/widgets/lt_avatar.dart';
 import 'package:latinterritory/shared/widgets/lt_cards.dart';
@@ -203,7 +202,7 @@ class _Shortcuts extends ConsumerWidget {
 }
 
 // ════════════════════════════════════════════════════════════
-//  Servicios (clima / tasas / deportes)
+//  Servicios (clima / tasas)
 // ════════════════════════════════════════════════════════════
 
 class _Services extends StatelessWidget {
@@ -221,8 +220,6 @@ class _Services extends StatelessWidget {
           LTWeatherWidget(),
           SizedBox(width: 12),
           LTExchangeRateWidget(),
-          SizedBox(width: 12),
-          LTSportsWidget(),
         ],
       ),
     );

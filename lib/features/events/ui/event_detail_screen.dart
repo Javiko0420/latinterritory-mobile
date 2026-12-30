@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:latinterritory/core/i18n/locale_provider.dart';
 import 'package:latinterritory/core/theme/lt_colors.dart';
 import 'package:latinterritory/core/theme/lt_tokens.dart';
@@ -14,6 +13,7 @@ import 'package:latinterritory/features/categories/domain/category_option.dart';
 import 'package:latinterritory/features/events/data/event_category_utils.dart';
 import 'package:latinterritory/features/events/data/models/event_models.dart';
 import 'package:latinterritory/features/events/providers/event_providers.dart';
+import 'package:latinterritory/shared/utils/external_link.dart';
 import 'package:latinterritory/shared/widgets/lt_avatar.dart';
 import 'package:latinterritory/shared/widgets/lt_pressable.dart';
 import 'package:latinterritory/shared/widgets/lt_screen_in.dart';
@@ -43,13 +43,6 @@ class _Body extends ConsumerWidget {
   const _Body({required this.event});
 
   final EventDetail event;
-
-  Future<void> _launch(String url) async {
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
 
   String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
@@ -127,7 +120,7 @@ class _Body extends ConsumerWidget {
                     accent: c.blue,
                     title: event.location,
                     subtitle: 'Cómo llegar',
-                    onTap: () => _launch('https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(event.location)}'),
+                    onTap: () => openLinkOrNotify(context, webLink('https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(event.location)}')),
                   ),
                   const SizedBox(height: 22),
                   // ── Descripción ───────────────────────────
@@ -149,7 +142,7 @@ class _Body extends ConsumerWidget {
                   if (event.ticketLink != null) ...[
                     const SizedBox(height: 22),
                     LtPressable(
-                      onTap: () => _launch(event.ticketLink!),
+                      onTap: () => openLinkOrNotify(context, webLink(event.ticketLink!)),
                       child: Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(vertical: 16),

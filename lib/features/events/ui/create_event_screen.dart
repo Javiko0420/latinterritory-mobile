@@ -117,7 +117,10 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
       String? imageUrl;
       if (_imageFile != null) {
         final cloudinary = ref.read(cloudinaryServiceProvider);
-        imageUrl = await cloudinary.uploadImage(_imageFile!);
+        imageUrl = await cloudinary.uploadImage(
+          _imageFile!,
+          folder: UploadFolder.events,
+        );
       }
 
       final priceText = _ticketPriceController.text.trim();
@@ -144,6 +147,10 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
       if (mounted) {
         context.showSnackBar('¡Evento publicado exitosamente!');
         context.pop();
+      }
+    } on CloudinaryException catch (e) {
+      if (mounted) {
+        context.showErrorSnackBar('Error al subir imagen: ${e.message}');
       }
     } catch (e) {
       if (mounted) {

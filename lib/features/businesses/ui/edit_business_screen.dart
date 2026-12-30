@@ -128,7 +128,10 @@ class _EditBusinessScreenState extends ConsumerState<EditBusinessScreen> {
       if (_newImages.isNotEmpty) {
         final cloudinary = ref.read(cloudinaryServiceProvider);
         for (final image in _newImages) {
-          final url = await cloudinary.uploadImage(image);
+          final url = await cloudinary.uploadImage(
+            image,
+            folder: UploadFolder.businesses,
+          );
           uploadedUrls.add(url);
         }
       }
@@ -157,6 +160,10 @@ class _EditBusinessScreenState extends ConsumerState<EditBusinessScreen> {
       if (mounted) {
         context.showSnackBar('¡Negocio actualizado exitosamente!');
         Navigator.of(context).pop(true);
+      }
+    } on CloudinaryException catch (e) {
+      if (mounted) {
+        context.showErrorSnackBar('Error al subir imagen: ${e.message}');
       }
     } catch (e) {
       if (mounted) {

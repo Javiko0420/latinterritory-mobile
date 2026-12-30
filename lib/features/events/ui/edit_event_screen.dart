@@ -140,7 +140,10 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
       String? imageUrl = _existingImageUrl;
       if (_newImageFile != null) {
         final cloudinary = ref.read(cloudinaryServiceProvider);
-        imageUrl = await cloudinary.uploadImage(_newImageFile!);
+        imageUrl = await cloudinary.uploadImage(
+          _newImageFile!,
+          folder: UploadFolder.events,
+        );
       }
 
       final priceText = _ticketPriceController.text.trim();
@@ -165,6 +168,10 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
       if (mounted) {
         context.showSnackBar('¡Evento actualizado exitosamente!');
         Navigator.of(context).pop(true);
+      }
+    } on CloudinaryException catch (e) {
+      if (mounted) {
+        context.showErrorSnackBar('Error al subir imagen: ${e.message}');
       }
     } catch (e) {
       if (mounted) {

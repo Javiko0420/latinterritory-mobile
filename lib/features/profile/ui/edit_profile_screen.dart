@@ -7,6 +7,7 @@ import 'package:latinterritory/features/profile/data/models/profile_models.dart'
 import 'package:latinterritory/features/profile/providers/profile_providers.dart';
 import 'package:latinterritory/features/profile/ui/delete_account_dialog.dart';
 import 'package:latinterritory/shared/extensions/context_extensions.dart';
+import 'package:latinterritory/shared/utils/date_only.dart';
 import 'package:latinterritory/shared/utils/validators.dart';
 import 'package:latinterritory/shared/widgets/lt_button.dart';
 import 'package:latinterritory/shared/widgets/lt_text_field.dart';
@@ -136,7 +137,8 @@ class _EditProfileFormState extends ConsumerState<_EditProfileForm> {
       phoneNumber: _phoneController.text.trim().isEmpty
           ? null
           : _phoneController.text.trim(),
-      dateOfBirth: _dateOfBirth?.toUtc().toIso8601String(),
+      dateOfBirth:
+          _dateOfBirth == null ? null : dateOnlyToIso(_dateOfBirth!),
     );
 
     final success = await ref
