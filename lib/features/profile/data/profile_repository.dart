@@ -45,10 +45,6 @@ class ProfileRepository {
   // ── Change Password ──────────────────────────────────────
 
   /// Submits a password change request.
-  ///
-  /// ⚠️  This endpoint currently uses server-side session (getServerSession)
-  /// and may not accept mobile Bearer tokens yet. The UI handles this
-  /// gracefully by displaying the API error message.
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,
