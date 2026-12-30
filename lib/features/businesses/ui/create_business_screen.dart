@@ -107,7 +107,10 @@ class _CreateBusinessScreenState extends ConsumerState<CreateBusinessScreen> {
       if (_selectedImages.isNotEmpty) {
         final cloudinary = ref.read(cloudinaryServiceProvider);
         for (final image in _selectedImages) {
-          final url = await cloudinary.uploadImage(image);
+          final url = await cloudinary.uploadImage(
+            image,
+            folder: UploadFolder.businesses,
+          );
           _uploadedUrls.add(url);
         }
       }
