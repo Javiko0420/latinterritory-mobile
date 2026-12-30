@@ -17,6 +17,12 @@ final forumsProvider =
   return repo.getForums();
 });
 
+final archivedForumsProvider =
+    FutureProvider.autoDispose<List<Forum>>((ref) async {
+  final repo = ref.watch(forumRepositoryProvider);
+  return repo.getArchivedForums();
+});
+
 // ── Posts for a Forum ─────────────────────────────────────
 
 final forumPostsProvider = FutureProvider.autoDispose

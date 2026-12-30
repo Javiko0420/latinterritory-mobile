@@ -17,6 +17,7 @@ import 'package:latinterritory/features/events/ui/event_detail_screen.dart';
 import 'package:latinterritory/features/events/ui/event_list_screen.dart';
 import 'package:latinterritory/features/events/ui/create_event_screen.dart';
 import 'package:latinterritory/features/forums/data/models/forum_models.dart';
+import 'package:latinterritory/features/forums/ui/archived_forums_screen.dart';
 import 'package:latinterritory/features/forums/ui/forum_list_screen.dart';
 import 'package:latinterritory/features/forums/ui/forum_posts_screen.dart';
 import 'package:latinterritory/features/forums/ui/post_comments_screen.dart';
@@ -222,6 +223,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           slug: state.pathParameters['slug']!,
         ),
       ),
+      // Before '/forums/:id', which would also match it.
+      GoRoute(
+        path: '/forums/archived',
+        name: RouteNames.archivedForums,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const ArchivedForumsScreen(),
+      ),
       GoRoute(
         path: '/forums/:id',
         name: RouteNames.forumDetail,
@@ -236,6 +244,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => PostCommentsScreen(
           post: state.extra as ForumPost,
           forumId: state.pathParameters['forumId']!,
+          readOnly: state.uri.queryParameters['readOnly'] == 'true',
         ),
       ),
 

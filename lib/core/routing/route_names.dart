@@ -19,6 +19,7 @@ class RouteNames {
   static const String events = 'events';
   static const String eventDetail = 'event-detail';
   static const String forums = 'forums';
+  static const String archivedForums = 'archived-forums';
   static const String forumDetail = 'forum-detail';
   static const String forumPost = 'forum-post';
   static const String profile = 'profile';

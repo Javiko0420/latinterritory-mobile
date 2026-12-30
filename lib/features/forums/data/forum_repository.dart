@@ -17,6 +17,13 @@ class ForumRepository {
     return data.map((json) => Forum.fromJson(json as Map<String, dynamic>)).toList();
   }
 
+  /// Fetches forums that closed in the last 30 days, the same window as the web.
+  Future<List<Forum>> getArchivedForums() async {
+    final response = await _dio.get(ApiEndpoints.archivedForums, queryParameters: {'days': 30});
+    final data = response.data['data'] as List<dynamic>;
+    return data.map((json) => Forum.fromJson(json as Map<String, dynamic>)).toList();
+  }
+
   /// Fetches a single forum by ID.
   Future<Forum> getForumDetail(String id) async {
     final response = await _dio.get(ApiEndpoints.forumDetail(id));

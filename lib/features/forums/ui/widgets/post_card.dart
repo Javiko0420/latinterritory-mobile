@@ -22,17 +22,20 @@ String forumTimeAgo(DateTime date) {
 }
 
 class PostCard extends ConsumerWidget {
-  const PostCard({super.key, required this.post, required this.forumId, required this.onTap});
+  const PostCard({super.key, required this.post, required this.forumId, required this.onTap, this.readOnly = false});
 
   final ForumPost post;
   final String forumId;
   final VoidCallback onTap;
 
+  /// Archived forum: likes and reports are off. The backend does not check it.
+  final bool readOnly;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.lt;
     final authState = ref.watch(authStateProvider).value;
-    final isLoggedIn = authState?.isAuthenticated ?? false;
+    final canInteract = !readOnly && (authState?.isAuthenticated ?? false);
     final currentUserId = authState?.user?.id;
 
     return LtPressable(
@@ -74,7 +77,7 @@ class PostCard extends ConsumerWidget {
                   icon: Icons.favorite_border,
                   label: '${post.likesCount}',
                   accent: c.coral,
-                  onTap: isLoggedIn
+                  onTap: canInteract
                       ? () async {
                           final ok = await ref.read(togglePostLikeProvider).call(post.id, forumId);
                           if (!ok && context.mounted) context.showErrorSnackBar('No se pudo dar me gusta.');
@@ -84,7 +87,7 @@ class PostCard extends ConsumerWidget {
                 const SizedBox(width: 18),
                 _Action(icon: Icons.chat_bubble_outline, label: '${post.commentsCount}', accent: c.blue, onTap: onTap),
                 const Spacer(),
-                if (isLoggedIn && currentUserId != post.author.id)
+                if (canInteract && currentUserId != post.author.id)
                   LtPressable(
                     onTap: () => _report(context, ref),
                     child: Icon(Icons.flag_outlined, size: 16, color: c.ink3),

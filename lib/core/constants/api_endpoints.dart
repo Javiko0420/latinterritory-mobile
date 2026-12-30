@@ -43,6 +43,7 @@ class ApiEndpoints {
 
   // ── Forums ──────────────────────────────────────────────
   static const String forums = '/api/forums';
+  static const String archivedForums = '/api/forums/archived';
   static String forumDetail(String id) => '/api/forums/$id';
   static String forumPosts(String id) => '/api/forums/$id/posts';
   static String postComments(String id) => '/api/posts/$id/comments';
