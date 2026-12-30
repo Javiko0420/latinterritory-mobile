@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:latinterritory/core/i18n/locale_provider.dart';
 import 'package:latinterritory/core/theme/lt_colors.dart';
 import 'package:latinterritory/core/theme/lt_tokens.dart';
@@ -13,6 +12,7 @@ import 'package:latinterritory/features/businesses/data/models/business_models.d
 import 'package:latinterritory/features/businesses/providers/business_providers.dart';
 import 'package:latinterritory/features/categories/application/category_providers.dart';
 import 'package:latinterritory/features/categories/domain/category_option.dart';
+import 'package:latinterritory/shared/utils/external_link.dart';
 import 'package:latinterritory/shared/widgets/lt_avatar.dart';
 import 'package:latinterritory/shared/widgets/lt_pressable.dart';
 import 'package:latinterritory/shared/widgets/lt_screen_in.dart';
@@ -42,13 +42,6 @@ class _Body extends ConsumerWidget {
   const _Body({required this.business});
 
   final BusinessDetail business;
-
-  Future<void> _launch(String url) async {
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -116,7 +109,7 @@ class _Body extends ConsumerWidget {
                       phone: business.phone,
                       whatsapp: business.whatsapp,
                       mapsQuery: mapsQuery,
-                      onLaunch: _launch,
+                      onLaunch: (uri) => openLinkOrNotify(context, uri),
                     ),
                   ],
                 ),
@@ -141,15 +134,15 @@ class _Body extends ConsumerWidget {
                     _SectionTitle('Contacto'),
                     const SizedBox(height: 10),
                     if (business.email != null)
-                      _ContactRow(icon: Icons.email_outlined, label: 'Email', value: business.email!, onTap: () => _launch('mailto:${business.email}')),
+                      _ContactRow(icon: Icons.email_outlined, label: 'Email', value: business.email!, onTap: () => openLinkOrNotify(context, emailLink(business.email!))),
                     if (business.website != null)
-                      _ContactRow(icon: Icons.language, label: 'Sitio web', value: business.website!, onTap: () => _launch(business.website!)),
+                      _ContactRow(icon: Icons.language, label: 'Sitio web', value: business.website!, onTap: () => openLinkOrNotify(context, webLink(business.website!))),
                     if (business.instagram != null)
                       _ContactRow(
                         icon: Icons.camera_alt_outlined,
                         label: 'Instagram',
                         value: '@${business.instagram!.replaceAll(RegExp(r'^@'), '')}',
-                        onTap: () => _launch('https://instagram.com/${business.instagram!.replaceAll(RegExp(r'^@'), '')}'),
+                        onTap: () => openLinkOrNotify(context, webLink('https://instagram.com/${business.instagram!.replaceAll(RegExp(r'^@'), '')}')),
                       ),
                   ],
 
@@ -272,18 +265,18 @@ class _Actions extends StatelessWidget {
   final String? phone;
   final String? whatsapp;
   final String mapsQuery;
-  final Future<void> Function(String) onLaunch;
+  final Future<void> Function(Uri?) onLaunch;
 
   @override
   Widget build(BuildContext context) {
     final c = context.lt;
     final tiles = <Widget>[
       if (phone != null)
-        _ActionTile(icon: Icons.phone_outlined, label: 'Llamar', accent: c.gold, soft: c.goldBg, onTap: () => onLaunch('tel:$phone')),
+        _ActionTile(icon: Icons.phone_outlined, label: 'Llamar', accent: c.gold, soft: c.goldBg, onTap: () => onLaunch(phoneLink(phone!))),
       if (whatsapp != null)
-        _ActionTile(icon: Icons.chat_bubble_outline, label: 'WhatsApp', accent: c.green, soft: c.greenSoft, onTap: () => onLaunch('https://wa.me/${whatsapp!.replaceAll(RegExp(r'[^0-9]'), '')}')),
+        _ActionTile(icon: Icons.chat_bubble_outline, label: 'WhatsApp', accent: c.green, soft: c.greenSoft, onTap: () => onLaunch(webLink('https://wa.me/${whatsapp!.replaceAll(RegExp(r'[^0-9]'), '')}'))),
       if (mapsQuery.isNotEmpty)
-        _ActionTile(icon: Icons.directions_outlined, label: 'Cómo llegar', accent: c.blue, soft: c.blueSoft, onTap: () => onLaunch('https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(mapsQuery)}')),
+        _ActionTile(icon: Icons.directions_outlined, label: 'Cómo llegar', accent: c.blue, soft: c.blueSoft, onTap: () => onLaunch(webLink('https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(mapsQuery)}'))),
     ];
     if (tiles.isEmpty) return const SizedBox.shrink();
     return Row(

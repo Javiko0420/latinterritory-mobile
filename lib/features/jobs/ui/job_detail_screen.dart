@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:latinterritory/core/i18n/locale_provider.dart';
 import 'package:latinterritory/core/theme/lt_colors.dart';
 import 'package:latinterritory/core/theme/lt_tokens.dart';
@@ -12,6 +11,7 @@ import 'package:latinterritory/features/categories/application/category_provider
 import 'package:latinterritory/features/categories/domain/category_option.dart';
 import 'package:latinterritory/features/jobs/data/models/job_models.dart';
 import 'package:latinterritory/features/jobs/providers/job_providers.dart';
+import 'package:latinterritory/shared/utils/external_link.dart';
 import 'package:latinterritory/shared/widgets/lt_pressable.dart';
 import 'package:latinterritory/shared/widgets/lt_screen_in.dart';
 
@@ -43,13 +43,6 @@ class _Body extends ConsumerWidget {
   const _Body({required this.job});
 
   final JobDetail job;
-
-  Future<void> _launch(String url) async {
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
 
   String get _initials {
     final parts = job.title.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
@@ -149,7 +142,7 @@ class _Body extends ConsumerWidget {
           // ── Postular ────────────────────────────────────
           Text('Postular', style: GoogleFonts.hankenGrotesk(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: -0.32, color: c.ink)),
           const SizedBox(height: 10),
-          ..._applyButtons(c),
+          ..._applyButtons(context, c),
           const SizedBox(height: LTSpace.x5),
           // ── Nota comunidad ──────────────────────────────
           Container(
@@ -167,12 +160,12 @@ class _Body extends ConsumerWidget {
     );
   }
 
-  List<Widget> _applyButtons(LTColors c) {
+  List<Widget> _applyButtons(BuildContext context, LTColors c) {
     // Lista de métodos disponibles; el primero va como CTA dorado, el resto secundario.
-    final actions = <({IconData icon, String label, String url})>[
-      if (job.externalLink != null) (icon: Icons.open_in_new, label: 'Postular en línea', url: job.externalLink!),
-      if (job.email != null) (icon: Icons.email_outlined, label: 'Enviar correo', url: 'mailto:${job.email}'),
-      if (job.phone != null) (icon: Icons.phone_outlined, label: 'Llamar', url: 'tel:${job.phone}'),
+    final actions = <({IconData icon, String label, Uri? uri})>[
+      if (job.externalLink != null) (icon: Icons.open_in_new, label: 'Postular en línea', uri: webLink(job.externalLink!)),
+      if (job.email != null) (icon: Icons.email_outlined, label: 'Enviar correo', uri: emailLink(job.email!)),
+      if (job.phone != null) (icon: Icons.phone_outlined, label: 'Llamar', uri: phoneLink(job.phone!)),
     ];
     if (actions.isEmpty) {
       return [Text('Sin datos de contacto para postular.', style: LTType.body(c.ink3))];
@@ -180,7 +173,7 @@ class _Body extends ConsumerWidget {
     return [
       for (var i = 0; i < actions.length; i++) ...[
         if (i > 0) const SizedBox(height: 10),
-        _ApplyButton(icon: actions[i].icon, label: actions[i].label, primary: i == 0, onTap: () => _launch(actions[i].url)),
+        _ApplyButton(icon: actions[i].icon, label: actions[i].label, primary: i == 0, onTap: () => openLinkOrNotify(context, actions[i].uri)),
       ],
     ];
   }
