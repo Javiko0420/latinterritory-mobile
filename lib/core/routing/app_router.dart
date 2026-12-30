@@ -305,6 +305,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/sports',
             name: RouteNames.sports,
+            // Hidden like on the web until sports data is available again.
+            redirect: (_, _) => '/home',
             pageBuilder: (context, state) => const NoTransitionPage(
               child: SportsScreen(),
             ),
