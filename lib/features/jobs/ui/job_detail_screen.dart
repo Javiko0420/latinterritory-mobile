@@ -11,6 +11,7 @@ import 'package:latinterritory/features/categories/application/category_provider
 import 'package:latinterritory/features/categories/domain/category_option.dart';
 import 'package:latinterritory/features/jobs/data/models/job_models.dart';
 import 'package:latinterritory/features/jobs/providers/job_providers.dart';
+import 'package:latinterritory/features/jobs/ui/widgets/report_job_button.dart';
 import 'package:latinterritory/shared/utils/external_link.dart';
 import 'package:latinterritory/shared/widgets/lt_pressable.dart';
 import 'package:latinterritory/shared/widgets/lt_screen_in.dart';
@@ -155,6 +156,8 @@ class _Body extends ConsumerWidget {
               style: LTType.caption(c.blue, size: 13, weight: FontWeight.w600),
             ),
           ),
+          const SizedBox(height: 8),
+          ReportJobButton(job: job),
         ],
       ),
     );

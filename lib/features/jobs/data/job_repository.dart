@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:latinterritory/core/constants/api_endpoints.dart';
 import 'package:latinterritory/features/jobs/data/models/job_models.dart';
+import 'package:latinterritory/features/jobs/data/models/job_report_reason.dart';
 
 /// Repository for job operations.
 class JobRepository {
@@ -75,5 +76,14 @@ class JobRepository {
   /// Elimina una oferta de empleo.
   Future<void> deleteJob(String id) async {
     await _dio.delete(ApiEndpoints.jobDetail(id));
+  }
+
+  /// Reports a job offer for moderators to review. Requires auth.
+  Future<void> reportJob(String id, {required JobReportReason reason, String details = ''}) async {
+    final trimmed = details.trim();
+    await _dio.post(
+      ApiEndpoints.jobReport(id),
+      data: {'reason': reason.apiValue, if (trimmed.isNotEmpty) 'details': trimmed},
+    );
   }
 }

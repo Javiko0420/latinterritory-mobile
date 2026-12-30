@@ -34,6 +34,7 @@ class ApiEndpoints {
   static const String jobs = '/api/jobs';
   static const String myJobs = '/api/jobs/mine';
   static String jobDetail(String id) => '/api/jobs/$id';
+  static String jobReport(String id) => '/api/jobs/$id/report';
 
   // ── Events ──────────────────────────────────────────────
   static const String events = '/api/events';
