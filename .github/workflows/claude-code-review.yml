@@ -31,7 +31,7 @@ jobs:
 
       - name: Run Claude Code Review
         id: claude-review
-        uses: anthropics/claude-code-action@c511ba74c10fdd478854737af777d6aaf10402a0 # v1
+        uses: anthropics/claude-code-action@b4703608000d30d6a111cd21abd87d051ab75da9 # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
